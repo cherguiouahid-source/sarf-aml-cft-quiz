@@ -38,6 +38,15 @@
     }
     h1 { margin: 0 0 6px; font-size: 1.35rem; color: var(--primary); }
     .subtitle { color: var(--muted); font-size: 0.95rem; margin: 0; }
+    .steps-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: #14532d;
+    }
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -53,10 +62,7 @@
       background: #fff;
     }
     .other-city-wrap { margin-top: 10px; display: none; }
-    .q-item {
-      border-top: 1px solid #e5e7eb;
-      padding: 14px 0;
-    }
+    .q-item { border-top: 1px solid #e5e7eb; padding: 14px 0; }
     .q-item:first-child { border-top: none; padding-top: 0; }
     .q-meta {
       display: flex;
@@ -96,21 +102,19 @@
     }
     .btns {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 8px;
     }
     button {
-      padding: 12px 14px;
+      padding: 13px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
     }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-copy { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-    .btn-wa { background: #15803d; color: #fff; border-color: #15803d; }
     .btn-mail { background: #0f172a; color: #fff; border-color: #0f172a; }
     .btn-reset { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
     .result-box {
@@ -130,14 +134,18 @@
       color: var(--primary);
       min-height: 22px;
     }
-    .note { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="card">
       <h1>استبيان التقييم الذاتي لموظفي الشبابيك (SARF و AML/CFT)</h1>
-      <p class="subtitle">الجمعية المحلية لشركات صرف العملات بطنجة–أصيلة — خيارات الإجابة: واضح وسليم | يحتاج توضيحاً | غير واضح أو خطأ</p>
+      <p class="subtitle">الجمعية المحلية لشركات صرف العملات بطنجة–أصيلة</p>
+      <div class="steps-box">
+        <strong>المطلوب من الموظف:</strong><br />
+        1. املأ الاستبيان واضغط <strong>حساب المؤشر</strong>.<br />
+        2. اضغط <strong>إرسال عبر البريد الإلكتروني</strong> لإرسال النتيجة إلى <strong>alscta1@gmail.com</strong>.
+      </div>
       <div class="grid-3">
         <label class="field">
           البريد الإلكتروني للشركة
@@ -174,25 +182,17 @@
 
       <div class="card">
         <div class="btns">
-          <button type="submit" class="btn-primary">حساب المؤشر وإرسال الاستمارة</button>
-          <button type="button" class="btn-copy" id="btnCopySummary">نسخ ملخص الرد</button>
-          <button type="button" class="btn-wa" id="btnWhatsApp">إرسال عبر واتساب</button>
-          <button type="button" class="btn-mail" id="btnEmail">إرسال عبر البريد</button>
-          <button type="button" id="btnCsv">تصدير CSV (احتياطي)</button>
-          <button type="button" id="btnJson">تصدير JSON (احتياطي)</button>
+          <button type="submit" class="btn-primary">1. حساب المؤشر</button>
+          <button type="button" class="btn-mail" id="btnEmail">2. إرسال عبر البريد الإلكتروني</button>
           <button type="reset" class="btn-reset" id="btnReset">إعادة تعيين</button>
         </div>
         <div id="toastMsg" class="toast"></div>
         <div id="resultBox" class="result-box"></div>
-        <p class="note">ملاحظة: يوجّه زر البريد مباشرة إلى <code>alscta1@gmail.com</code>، وللربط التلقائي بـ Google Sheets يمكن وضع رابط Web App في <code>APPS_SCRIPT_URL</code>.</p>
       </div>
     </form>
   </div>
 
   <script>
-    // ضع رابط Google Apps Script Web App هنا عند الجاهزية (اتركه فارغاً للاختبار المحلي)
-    const APPS_SCRIPT_URL = "";
-    // بريد الاستقبال الافتراضي للجمعية
     const ASSOCIATION_EMAIL = "alscta1@gmail.com";
 
     const QUESTIONS = [
@@ -219,6 +219,7 @@
     const villeSelect = document.getElementById("Ville");
     const otherCityWrap = document.getElementById("otherCityWrap");
     const toastMsg = document.getElementById("toastMsg");
+    let lastPayload = null;
 
     villeSelect.addEventListener("change", () => {
       otherCityWrap.style.display = villeSelect.value === "أخرى" ? "block" : "none";
@@ -274,8 +275,8 @@
         Email_Societe: emailSociete,
         Ville: ville,
         Anciennete: anciennete,
-        ...answers,
-        Scores_Numeriques: scores,
+        answers,
+        scores,
         Total: total,
         Pct_Global: pctGlobal,
         Alerte_Critique: alerteCritique,
@@ -285,12 +286,14 @@
       };
     }
 
-    function buildSummaryText(p) {
+    function buildEmailBody(p) {
       const pct = Math.round(p.Pct_Global * 100);
       const critCodes = ["Q6_CNASNU", "Q10_OC_SARF", "C1_OC_ANRF", "C2_OC_SARF"];
-      const critAlerts = critCodes.filter(c => p.Scores_Numeriques[c] === 0);
-      const lines = [
-        "ملخص استبيان التقييم الذاتي (SARF و AML/CFT)",
+      const critAlerts = critCodes.filter(c => p.scores[c] === 0);
+      const details = QUESTIONS.map((q, i) => `${i + 1}. ${q.code}: ${p.answers[q.code]}`).join("\n");
+
+      return [
+        "استبيان التقييم الذاتي لموظفي الشبابيك (SARF و AML/CFT)",
         "الجمعية المحلية لشركات صرف العملات بطنجة–أصيلة",
         `البريد الإلكتروني للشركة: ${p.Email_Societe || "غير محدد"}`,
         `المدينة: ${p.Ville}`,
@@ -298,121 +301,49 @@
         `التقييم العام: ${p.Niveau} (${pct}%)`,
         `الإنذار الحرج: ${p.Alerte_Critique} (${p.Nb_Alertes})`,
         critAlerts.length ? `بنود حرجة غير واضحة: ${critAlerts.join(", ")}` : "بنود حرجة غير واضحة: لا يوجد",
-        `تاريخ الإرسال: ${p.Submitted_At}`
-      ];
-      return lines.join("\n");
+        `تاريخ الحساب: ${p.Submitted_At}`,
+        "",
+        "تفاصيل الإجابات:",
+        details
+      ].join("\n");
     }
 
-    async function copyToClipboard(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        return true;
-      }
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      return ok;
-    }
-
-    function showToast(msg) {
-      toastMsg.textContent = msg;
-    }
-
-    function downloadFile(content, filename, mime) {
-      const blob = new Blob(["\uFEFF" + content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    document.getElementById("btnCopySummary").addEventListener("click", async () => {
-      const summary = buildSummaryText(collectPayload());
-      try {
-        const ok = await copyToClipboard(summary);
-        showToast(ok ? "تم نسخ ملخص الرد إلى الحافظة بنجاح." : "تعذر النسخ التلقائي؛ جرّب إرسال واتساب أو البريد.");
-      } catch (e) {
-        showToast("تعذر النسخ التلقائي؛ جرّب إرسال واتساب أو البريد.");
-      }
-    });
-
-    document.getElementById("btnWhatsApp").addEventListener("click", () => {
-      const summary = buildSummaryText(collectPayload());
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(summary)}`;
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-      showToast("تم فتح واتساب مع ملخص الرد جاهزاً للإرسال.");
-    });
-
-    document.getElementById("btnEmail").addEventListener("click", () => {
-      const p = collectPayload();
-      const summary = buildSummaryText(p);
-      const subject = `استبيان التقييم الذاتي - ${p.Ville} - ${p.Email_Societe || "شركة صرف"}`;
-      const mailUrl = `mailto:${encodeURIComponent(ASSOCIATION_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
-      window.location.href = mailUrl;
-      showToast(`تم فتح تطبيق البريد الإلكتروني موجّهاً إلى ${ASSOCIATION_EMAIL}.`);
-    });
-
-    document.getElementById("quizForm").addEventListener("submit", async (e) => {
+    document.getElementById("quizForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const payload = collectPayload();
+      lastPayload = payload;
       const pctDisplay = Math.round(payload.Pct_Global * 100);
       const box = document.getElementById("resultBox");
       box.style.display = "block";
       box.className = "result-box " + (payload.Nb_Alertes > 0 ? "result-crit" : (payload.Total < 22 ? "result-warn" : ""));
-
-      let statusMsg = "تم احتساب المؤشر محلياً.";
-      if (APPS_SCRIPT_URL) {
-        try {
-          await fetch(APPS_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          statusMsg = "تم إرسال الاستمارة وحفظ الرد في Google Sheets بنجاح.";
-        } catch (err) {
-          statusMsg = "تعذر الإرسال التلقائي؛ يُرجى نسخ الملخص أو حفظ نسخة CSV/JSON احتياطية.";
-        }
-      }
-
       box.innerHTML = `
-        <strong>${statusMsg}</strong><br />
+        <strong>تم حساب المؤشر بنجاح.</strong> الخطوة التالية: اضغط <strong>2. إرسال عبر البريد الإلكتروني</strong>.<br />
         البريد: <strong>${payload.Email_Societe}</strong> |
         المدينة: <strong>${payload.Ville}</strong><br />
         التقييم العام: <strong>${payload.Niveau} (${pctDisplay}%)</strong> |
         الإنذار الحرج: <strong>${payload.Alerte_Critique}</strong>
       `;
-      showToast("");
+      toastMsg.textContent = "";
     });
 
-    document.getElementById("btnCsv").addEventListener("click", () => {
-      const p = collectPayload();
-      const flat = { ...p, Scores_Numeriques: JSON.stringify(p.Scores_Numeriques) };
-      const headers = Object.keys(flat);
-      const vals = headers.map(h => `"${String(flat[h]).replace(/"/g, '""')}"`);
-      const safeName = (p.Email_Societe || "societe").replace(/[^a-zA-Z0-9._-]/g, "_");
-      downloadFile(headers.join(",") + "\n" + vals.join(","), `quiz_${safeName}.csv`, "text/csv;charset=utf-8;");
-    });
-
-    document.getElementById("btnJson").addEventListener("click", () => {
-      const p = collectPayload();
-      const safeName = (p.Email_Societe || "societe").replace(/[^a-zA-Z0-9._-]/g, "_");
-      downloadFile(JSON.stringify(p, null, 2), `quiz_${safeName}.json`, "application/json;charset=utf-8;");
+    document.getElementById("btnEmail").addEventListener("click", () => {
+      const form = document.getElementById("quizForm");
+      if (!form.reportValidity()) return;
+      const p = lastPayload || collectPayload();
+      const subject = `استبيان التقييم الذاتي - ${p.Ville} - ${p.Email_Societe}`;
+      const body = buildEmailBody(p);
+      const mailUrl = `mailto:${encodeURIComponent(ASSOCIATION_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailUrl;
+      toastMsg.textContent = `جاري فتح البريد الإلكتروني لإرسال النتيجة إلى ${ASSOCIATION_EMAIL}...`;
     });
 
     document.getElementById("btnReset").addEventListener("click", () => {
+      lastPayload = null;
       otherCityWrap.style.display = "none";
       const box = document.getElementById("resultBox");
       box.style.display = "none";
       box.innerHTML = "";
-      showToast("");
+      toastMsg.textContent = "";
     });
   </script>
 </body>
