@@ -3,187 +3,274 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>استبيان التقييم الذاتي لموظفي الشبابيك — SARF و AML/CFT</title>
+  <title>استبيان التقييم الذاتي — SARF و AML/CFT</title>
   <style>
     :root {
-      --bg: #f4f6f8;
+      --bg: #f4f6f9;
       --card: #ffffff;
-      --primary: #14532d;
-      --primary-light: #dcfce7;
+      --primary: #0f3d5e;
+      --primary-2: #195e8e;
+      --accent: #b45309;
+      --danger: #991b1b;
+      --danger-bg: #fef2f2;
+      --ok: #166534;
+      --ok-bg: #f0fdf4;
+      --warn: #92400e;
+      --warn-bg: #fffbeb;
+      --border: #d8e1e8;
       --text: #1f2937;
       --muted: #4b5563;
-      --border: #d1d5db;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
-      --crit-bg: #fee2e2;
-      --crit-text: #991b1b;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      padding: 16px;
+      line-height: 1.65;
     }
-    .container { max-width: 860px; margin: 0 auto; }
+
+    .wrap {
+      max-width: 920px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(15, 61, 94, 0.14);
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+    }
+
+    .header p {
+      margin: 0;
+      opacity: 0.94;
+      font-size: 0.96rem;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
       margin-bottom: 16px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
-    h1 { margin: 0 0 6px; font-size: 1.35rem; color: var(--primary); }
-    .subtitle { color: var(--muted); font-size: 0.95rem; margin: 0; }
-    .steps-box {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-top: 12px;
-      font-size: 0.92rem;
-      color: #14532d;
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.12rem;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
     }
+
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
     }
-    label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.92rem; }
-    input, select {
+
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+    }
+
+    input[type="email"],
+    input[type="text"],
+    select {
+      width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.95rem;
       background: #fff;
+      color: var(--text);
     }
-    .other-city-wrap { margin-top: 10px; display: none; }
-    .q-item { border-top: 1px solid #e5e7eb; padding: 14px 0; }
-    .q-item:first-child { border-top: none; padding-top: 0; }
+
+    .q-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fcfdfe;
+    }
+
     .q-meta {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
       margin-bottom: 6px;
-      font-size: 0.85rem;
     }
+
     .badge {
-      background: #eef2ff;
-      color: #1e3a8a;
+      font-size: 0.78rem;
       padding: 2px 8px;
       border-radius: 999px;
-      font-weight: 600;
-      unicode-bidi: isolate;
-    }
-    .badge-crit {
-      background: var(--crit-bg);
-      color: var(--crit-text);
-      padding: 2px 8px;
-      border-radius: 999px;
+      background: #e6eff6;
+      color: var(--primary);
       font-weight: 700;
     }
-    .q-text { font-weight: 600; margin-bottom: 10px; }
-    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .badge-crit {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .q-text {
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+    }
+
+    .opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
     .opt {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 7px 12px;
       cursor: pointer;
-      font-size: 0.9rem;
-      background: #fafafa;
+      background: #fff;
+      font-size: 0.92rem;
     }
+
     .btns {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      display: flex;
+      flex-wrap: wrap;
       gap: 10px;
-      margin-top: 8px;
+      align-items: center;
     }
+
     button {
-      padding: 13px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      border: none;
+      border-radius: 9px;
+      padding: 12px 18px;
       font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-mail { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .btn-reset { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
-    .result-box {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 10px;
-      background: var(--primary-light);
-      color: var(--primary);
-      display: none;
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
     }
-    .result-crit { background: var(--crit-bg); color: var(--crit-text); }
-    .result-warn { background: var(--warn-bg); color: var(--warn-text); }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-reset {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+
     .toast {
-      margin-top: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--primary);
-      min-height: 22px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      display: none;
+      font-size: 0.94rem;
+    }
+
+    .toast.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #bbf7d0;
+    }
+
+    .toast.err {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .result-box.show {
+      display: block;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <h1>استبيان التقييم الذاتي لموظفي الشبابيك (SARF و AML/CFT)</h1>
-      <p class="subtitle">الجمعية المحلية لشركات صرف العملات بطنجة–أصيلة</p>
-      <div class="steps-box">
-        <strong>المطلوب من الموظف:</strong><br />
-        1. املأ الاستبيان واضغط <strong>حساب المؤشر</strong>.<br />
-        2. اضغط <strong>إرسال عبر البريد الإلكتروني</strong> لإرسال النتيجة إلى <strong>alscta1@gmail.com</strong>.
-      </div>
-      <div class="grid-3">
-        <label class="field">
-          البريد الإلكتروني للشركة
-          <input type="email" id="Email_Societe" placeholder="contact@societe-change.ma" required />
-        </label>
-        <label class="field">
-          المدينة
-          <select id="Ville">
-            <option value="طنجة" selected>طنجة</option>
-            <option value="أصيلة">أصيلة</option>
-            <option value="أخرى">أخرى</option>
-          </select>
-        </label>
-        <label class="field">
-          الأقدمية (Anciennete)
-          <select id="Anciennete">
-            <option value="أقل من سنة">أقل من سنة</option>
-            <option value="من سنة إلى ثلاث سنوات" selected>من سنة إلى ثلاث سنوات</option>
-            <option value="من ثلاث إلى خمس سنوات">من ثلاث إلى خمس سنوات</option>
-            <option value="أكثر من خمس سنوات">أكثر من خمس سنوات</option>
-          </select>
-        </label>
-      </div>
-      <div class="other-city-wrap" id="otherCityWrap">
-        <label class="field">
-          حدد المدينة
-          <input type="text" id="Ville_Autre" placeholder="اكتب اسم المدينة" />
-        </label>
-      </div>
+  <div class="wrap">
+    <div class="header">
+      <h1>استبيان التقييم الذاتي لموظفي الشبابيك — SARF و AML/CFT</h1>
+      <p>الجمعية المحلية لشركات صرف العملات بطنجة–أصيلة — الإرسال التلقائي إلى سجل Responses والبريد الإلكتروني للجمعية</p>
     </div>
 
     <form id="quizForm">
-      <div class="card" id="questionsContainer"></div>
+      <div class="card">
+        <h2>المعلومات الأساسية</h2>
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="Email_Societe">البريد الإلكتروني للشركة *</label>
+            <input type="email" id="Email_Societe" name="Email_Societe" required placeholder="exemple@societe.ma" />
+          </div>
+          <div>
+            <label class="field-label" for="Ville">المدينة *</label>
+            <select id="Ville" name="Ville" required>
+              <option value="">اختر المدينة</option>
+              <option value="طنجة">طنجة</option>
+              <option value="أصيلة">أصيلة</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="Anciennete">الأقدمية في القطاع *</label>
+            <select id="Anciennete" name="Anciennete" required>
+              <option value="">اختر الأقدمية</option>
+              <option value="أقل من سنة">أقل من سنة</option>
+              <option value="1-3 سنوات">1-3 سنوات</option>
+              <option value="3-5 سنوات">3-5 سنوات</option>
+              <option value="أكثر من 5 سنوات">أكثر من 5 سنوات</option>
+            </select>
+          </div>
+        </div>
+        <div id="otherCityWrap" style="display:none; margin-top:12px;">
+          <label class="field-label" for="Autre_Ville">حدد المدينة</label>
+          <input type="text" id="Autre_Ville" name="Autre_Ville" placeholder="اسم المدينة" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>محاور التقييم الذاتي</h2>
+        <div id="questionsContainer"></div>
+      </div>
 
       <div class="card">
         <div class="btns">
-          <button type="submit" class="btn-primary">1. حساب المؤشر</button>
-          <button type="button" class="btn-mail" id="btnEmail">2. إرسال عبر البريد الإلكتروني</button>
+          <button type="submit" class="btn-primary" id="btnSubmit">حساب المؤشر وإرسال تلقائي</button>
           <button type="reset" class="btn-reset" id="btnReset">إعادة تعيين</button>
         </div>
         <div id="toastMsg" class="toast"></div>
@@ -194,156 +281,168 @@
 
   <script>
     const ASSOCIATION_EMAIL = "alscta1@gmail.com";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwt2bURcU4hPKXKLEuKPx2VTyuetXgMNbIv9Wd5Ul6mi95_a2U7-2hD0v8VNDMnQVvqpA/exec";
 
     const QUESTIONS = [
-      { code: "Q1_OC", ref: "L'Office des Changes", crit: false, text: "وضوح وثائق التعريف المطلوبة ومعايير التحقق منها في الشباك" },
-      { code: "Q2_ANRF", ref: "ANRF", crit: false, text: "وضوح الحالات التي تستدعي عرض ملف الزبون على المسؤول المباشر أو مسؤول الامتثال" },
-      { code: "Q3_ANRF", ref: "ANRF", crit: false, text: "وضوح مؤشرات العمليات غير الاعتيادية وكيفية توثيقها دون إرباك الزبون" },
-      { code: "Q4_ANRF", ref: "ANRF", crit: false, text: "وضوح مسار التصعيد الداخلي عند وجود أي تساؤل أو حالة استثنائية قابلة للتصريح بالاشتباه" },
-      { code: "Q5_CNASNU", ref: "CNASNU", crit: false, text: "وضوح المعلومة العامة حول قوائم العقوبات المالية المستهدفة" },
-      { code: "Q6_CNASNU", ref: "CNASNU", crit: true, text: "وضوح جهة الإحالة الداخلية عند ظهور أي تنبيه أو تطابق محتمل" },
-      { code: "Q7_OC_ANRF", ref: "L'Office des Changes / ANRF", crit: false, text: "وضوح قواعد حماية بيانات الزبائن وحفظ المستندات والسرية المهنية" },
-      { code: "Q8_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "سهولة تسجيل عمليات الشراء والبيع وإدخال بيانات الزبائن في منصة SARF" },
-      { code: "Q9_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "وضوح خطوات تعديل أو إلغاء عملية داخل منصة SARF عند الحاجة" },
-      { code: "Q10_OC_SARF", ref: "L'Office des Changes (SARF)", crit: true, text: "وضوح ترتيب التسجيل بين منصة SARF والأنظمة الداخلية المعتمدة" },
-      { code: "Q11_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "وضوح آلية التحقق من مطابقة البيانات المدخلة في SARF للوثائق الأصلية قبل الاعتماد" },
-      { code: "Q12_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "وضوح الخطوات المعتمدة عند بطء منصة SARF أو انقطاع الشبكة" },
-      { code: "Q13_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "وضوح جهة الدعم الفني أو المسؤول الذي يُبلّغ عند رصد خلل تقني في SARF" },
-      { code: "Q14_ALL", ref: "الكل", crit: false, text: "توفر دليل أو ملخص عملي سريع يجمع متطلبات الجهات الثلاث" },
-      { code: "Q15_ALL", ref: "الكل", crit: false, text: "كفاية التطبيق العملي في الدورات التكوينية مقارنة بالشرح النظري" },
-      { code: "Q16_ALL", ref: "الكل", crit: false, text: "وضوح الصلاحيات والمسؤوليات بين الشباك والإدارة في التواصل مع الجهات الثلاث" },
-      { code: "C1_OC_ANRF", ref: "L'Office des Changes / ANRF", crit: true, text: "سيناريو: وثيقة غير مقروءة - طلب استكمال التحقق وإحالة الحالة" },
-      { code: "C2_OC_SARF", ref: "L'Office des Changes (SARF)", crit: true, text: "سيناريو: توقف مؤقت في SARF - اتباع إجراء الطوارئ وإبلاغ المسؤول" }
+      { code: "Q1_OC", ref: "L'Office des Changes", crit: false, text: "هل تطبق إجراءات التحقق من هوية الزبون (KYC) قبل أي عملية صرف؟" },
+      { code: "Q2_ANRF", ref: "ANRF", crit: false, text: "هل تتحقق من تطابق الوثيقة التعريفية وصلاحيتها وتحديث بيانات الزبون؟" },
+      { code: "Q3_ANRF", ref: "ANRF", crit: false, text: "هل تقيّم مستوى مخاطر الزبون (منخفض / متوسط / مرتفع) بدقة؟" },
+      { code: "Q4_ANRF", ref: "ANRF", crit: false, text: "هل تعرف مؤشرات العمليات المشبوهة ومسار التصريح الداخلي لدى ANRF؟" },
+      { code: "Q5_CNASNU", ref: "CNASNU", crit: false, text: "هل تتحقق من قوائم العقوبات المالية المستهدفة قبل تنفيذ العملية؟" },
+      { code: "Q6_CNASNU", ref: "CNASNU", crit: true, text: "ما مدى جاهزيتك للتعامل الفوري مع تطابق محتمل في قوائم CNASNU؟" },
+      { code: "Q7_OC_ANRF", ref: "L'Office des Changes / ANRF", crit: false, text: "هل توثّق الغرض الاقتصادي للعملية ومصدر الأموال عند الاقتضاء؟" },
+      { code: "Q8_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تتقن إدخال بيانات العمليات بدقة في منظومة SARF؟" },
+      { code: "Q9_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تتحقق من السقوف القانونية المسموحة لكل فئة من الزبناء؟" },
+      { code: "Q10_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تحتفظ بنسخ الإيصالات والمستندات المؤيدة وفق الآجال التنظيمية؟" },
+      { code: "Q11_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تراجع الفروقات أو الأخطاء في SARF وتصححها ضمن الإطار المسموح؟" },
+      { code: "Q12_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تطبق قواعد تسليم العملات الأجنبية للمسافرين والمقيمين؟" },
+      { code: "Q13_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تلتزم بسرية المعطيات المهنية وعدم إفشاء أي إشعار باليقظة؟" },
+      { code: "Q14_ALL", ref: "الكل", crit: false, text: "هل تشارك في دورات التكوين المستمر وتحديثات النصوص التنظيمية؟" },
+      { code: "Q15_ALL", ref: "الكل", crit: false, text: "هل تطبّق ضوابط السلامة الفيزية وتدبير الصندوق عند فتح وإغلاق الشباك؟" },
+      { code: "Q16_ALL", ref: "الكل", crit: false, text: "هل ترفع فوراً أي خلل تقني أو تباين في الرصيد إلى المسؤول المباشر؟" },
+      { code: "C1_OC_ANRF", ref: "L'Office des Changes / ANRF", crit: false, text: "حالة الضبط الذاتي لمحور KYC / AML / CFT في الشباك." },
+      { code: "C2_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "حالة الضبط الذاتي لمحور SARF والتوثيق المحاسبي." }
+    ];
+
+    const OPTIONS = [
+      { label: "0 — غير مطبق", value: 0 },
+      { label: "1 — جزئي", value: 1 },
+      { label: "2 — مطبق بالكامل", value: 2 }
     ];
 
     const villeSelect = document.getElementById("Ville");
     const otherCityWrap = document.getElementById("otherCityWrap");
+    const otherCityInput = document.getElementById("Autre_Ville");
+    const container = document.getElementById("questionsContainer");
+    const form = document.getElementById("quizForm");
+    const btnSubmit = document.getElementById("btnSubmit");
     const toastMsg = document.getElementById("toastMsg");
-    let lastPayload = null;
+    const resultBox = document.getElementById("resultBox");
 
     villeSelect.addEventListener("change", () => {
       otherCityWrap.style.display = villeSelect.value === "أخرى" ? "block" : "none";
+      if (villeSelect.value !== "أخرى") otherCityInput.value = "";
     });
 
-    const container = document.getElementById("questionsContainer");
     QUESTIONS.forEach((q, idx) => {
       const div = document.createElement("div");
       div.className = "q-item";
+      const optsHtml = OPTIONS.map((opt) =>
+        `<label class="opt"><input type="radio" name="${q.code}" value="${opt.value}" required /> ${opt.label}</label>`
+      ).join("");
+
       div.innerHTML = `
         <div class="q-meta">
           <span class="badge">${idx + 1} · <span dir="ltr">${q.code}</span></span>
           <span class="badge">${q.ref}</span>
-          ${q.crit ? '<span class="badge-crit">حرج · تدخل فوري عند عدم الوضوح</span>' : ''}
+          ${q.crit ? '<span class="badge badge-crit">تنبيه حرج عند عدم الوضوح</span>' : ""}
         </div>
         <div class="q-text">${q.text}</div>
-        <div class="opts">
-          <label class="opt"><input type="radio" name="${q.code}" value="2" data-label="واضح وسليم" required /> واضح وسليم</label>
-          <label class="opt"><input type="radio" name="${q.code}" value="1" data-label="يحتاج توضيحاً" /> يحتاج توضيحاً</label>
-          <label class="opt"><input type="radio" name="${q.code}" value="0" data-label="غير واضح أو خطأ" /> غير واضح أو خطأ</label>
-        </div>
+        <div class="opts">${optsHtml}</div>
       `;
       container.appendChild(div);
     });
 
+    function showToast(type, message) {
+      toastMsg.className = `toast ${type}`;
+      toastMsg.textContent = message;
+    }
+
+    function getLevel(pct) {
+      if (pct >= 0.85) return "مرتفع (جاهزية جيدة)";
+      if (pct >= 0.60) return "متوسط (يتطلب تحسيناً)";
+      return "منخفض (إجراء تصحيحي عاجل)";
+    }
+
     function collectPayload() {
       const emailSociete = document.getElementById("Email_Societe").value.trim();
-      const villeChoice = villeSelect.value;
-      const villeAutre = document.getElementById("Ville_Autre").value.trim();
-      const ville = villeChoice === "أخرى" && villeAutre ? villeAutre : villeChoice;
+      const ville = villeSelect.value === "أخرى"
+        ? (otherCityInput.value.trim() || "أخرى")
+        : villeSelect.value;
       const anciennete = document.getElementById("Anciennete").value;
 
-      const answers = {};
       const scores = {};
       let total = 0;
+      let nbAlertes = 0;
 
-      QUESTIONS.forEach(q => {
-        const checked = document.querySelector(`input[name="${q.code}"]:checked`);
+      QUESTIONS.forEach((q) => {
+        const checked = form.querySelector(`input[name="${q.code}"]:checked`);
         const val = checked ? Number(checked.value) : 0;
-        const lbl = checked ? checked.dataset.label : "غير واضح أو خطأ";
         scores[q.code] = val;
-        answers[q.code] = lbl;
         total += val;
+        if (q.crit && val < 2) nbAlertes += 1;
       });
 
-      const pctGlobal = Number((total / 36).toFixed(4));
-      const critCodes = ["Q6_CNASNU", "Q10_OC_SARF", "C1_OC_ANRF", "C2_OC_SARF"];
-      const nbAlertes = critCodes.reduce((acc, k) => acc + (scores[k] === 0 ? 1 : 0), 0);
-      const alerteCritique = nbAlertes > 0 ? "تدخل فوري" : "سليم";
-      const niveau = total >= 30 ? "جاهزية جيدة" : (total >= 22 ? "جاهزية متوسطة" : "أولوية تكوين");
+      const maxTotal = QUESTIONS.length * 2;
+      const pctGlobal = maxTotal > 0 ? total / maxTotal : 0;
+      const niveau = getLevel(pctGlobal);
+      const alerteCritique = nbAlertes > 0 ? "نعم" : "لا";
 
       return {
-        Email_Societe: emailSociete,
-        Ville: ville,
-        Anciennete: anciennete,
-        answers,
+        payload: {
+          Submitted_At: new Date().toISOString(),
+          Email_Societe: emailSociete,
+          Ville: ville,
+          Anciennete: anciennete,
+          ...scores,
+          Total: total,
+          Pct_Global: Number(pctGlobal.toFixed(4)),
+          Niveau: niveau,
+          Alerte_Critique: alerteCritique,
+          Nb_Alertes: nbAlertes,
+          Scores_Numeriques: JSON.stringify(scores)
+        },
         scores,
-        Total: total,
-        Pct_Global: pctGlobal,
-        Alerte_Critique: alerteCritique,
-        Niveau: niveau,
-        Nb_Alertes: nbAlertes,
-        Submitted_At: new Date().toISOString()
+        total,
+        maxTotal,
+        pctGlobal,
+        niveau,
+        alerteCritique,
+        nbAlertes
       };
     }
 
-    function buildEmailBody(p) {
-      const pct = Math.round(p.Pct_Global * 100);
-      const critCodes = ["Q6_CNASNU", "Q10_OC_SARF", "C1_OC_ANRF", "C2_OC_SARF"];
-      const critAlerts = critCodes.filter(c => p.scores[c] === 0);
-      const details = QUESTIONS.map((q, i) => `${i + 1}. ${q.code}: ${p.answers[q.code]}`).join("\n");
-
-      return [
-        "استبيان التقييم الذاتي لموظفي الشبابيك (SARF و AML/CFT)",
-        "الجمعية المحلية لشركات صرف العملات بطنجة–أصيلة",
-        `البريد الإلكتروني للشركة: ${p.Email_Societe || "غير محدد"}`,
-        `المدينة: ${p.Ville}`,
-        `الأقدمية: ${p.Anciennete}`,
-        `التقييم العام: ${p.Niveau} (${pct}%)`,
-        `الإنذار الحرج: ${p.Alerte_Critique} (${p.Nb_Alertes})`,
-        critAlerts.length ? `بنود حرجة غير واضحة: ${critAlerts.join(", ")}` : "بنود حرجة غير واضحة: لا يوجد",
-        `تاريخ الحساب: ${p.Submitted_At}`,
-        "",
-        "تفاصيل الإجابات:",
-        details
-      ].join("\n");
-    }
-
-    document.getElementById("quizForm").addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const payload = collectPayload();
-      lastPayload = payload;
-      const pctDisplay = Math.round(payload.Pct_Global * 100);
-      const box = document.getElementById("resultBox");
-      box.style.display = "block";
-      box.className = "result-box " + (payload.Nb_Alertes > 0 ? "result-crit" : (payload.Total < 22 ? "result-warn" : ""));
-      box.innerHTML = `
-        <strong>تم حساب المؤشر بنجاح.</strong> الخطوة التالية: اضغط <strong>2. إرسال عبر البريد الإلكتروني</strong>.<br />
-        البريد: <strong>${payload.Email_Societe}</strong> |
-        المدينة: <strong>${payload.Ville}</strong><br />
-        التقييم العام: <strong>${payload.Niveau} (${pctDisplay}%)</strong> |
-        الإنذار الحرج: <strong>${payload.Alerte_Critique}</strong>
-      `;
-      toastMsg.textContent = "";
-    });
-
-    document.getElementById("btnEmail").addEventListener("click", () => {
-      const form = document.getElementById("quizForm");
       if (!form.reportValidity()) return;
-      const p = lastPayload || collectPayload();
-      const subject = `استبيان التقييم الذاتي - ${p.Ville} - ${p.Email_Societe}`;
-      const body = buildEmailBody(p);
-      const mailUrl = `mailto:${encodeURIComponent(ASSOCIATION_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailUrl;
-      toastMsg.textContent = `جاري فتح البريد الإلكتروني لإرسال النتيجة إلى ${ASSOCIATION_EMAIL}...`;
+
+      const { payload, scores, total, maxTotal, pctGlobal, niveau, alerteCritique, nbAlertes } = collectPayload();
+
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = "جاري الحساب والإرسال...";
+      toastMsg.className = "toast";
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            ...payload,
+            Scores_Numeriques: scores
+          })
+        });
+
+        const pctText = `${Math.round(pctGlobal * 100)}%`;
+        resultBox.className = "result-box show";
+        resultBox.innerHTML = `
+          <strong>نتيجة التقييم الذاتي:</strong> ${niveau} (${pctText} — ${total}/${maxTotal})<br />
+          <strong>الإنذار الحرج:</strong> ${alerteCritique} (${nbAlertes})<br />
+          <strong>البريد المرسل إليه:</strong> ${ASSOCIATION_EMAIL}
+        `;
+        showToast("ok", "تم حساب المؤشر وإرسال الرد تلقائياً إلى سجل Responses والبريد الإلكتروني.");
+      } catch (err) {
+        showToast("err", "تعذر الإرسال التلقائي حالياً. يرجى المحاولة مرة أخرى.");
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = "حساب المؤشر وإرسال تلقائي";
+      }
     });
 
-    document.getElementById("btnReset").addEventListener("click", () => {
-      lastPayload = null;
+    form.addEventListener("reset", () => {
       otherCityWrap.style.display = "none";
-      const box = document.getElementById("resultBox");
-      box.style.display = "none";
-      box.innerHTML = "";
-      toastMsg.textContent = "";
+      toastMsg.className = "toast";
+      resultBox.className = "result-box";
     });
   </script>
 </body>
