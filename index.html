@@ -10,7 +10,6 @@
       --card: #ffffff;
       --primary: #0f3d5e;
       --primary-2: #195e8e;
-      --accent: #b45309;
       --danger: #991b1b;
       --danger-bg: #fef2f2;
       --ok: #166534;
@@ -19,7 +18,6 @@
       --warn-bg: #fffbeb;
       --border: #d8e1e8;
       --text: #1f2937;
-      --muted: #4b5563;
     }
 
     * { box-sizing: border-box; }
@@ -46,16 +44,8 @@
       margin-bottom: 18px;
     }
 
-    .header h1 {
-      margin: 0 0 8px;
-      font-size: 1.45rem;
-    }
-
-    .header p {
-      margin: 0;
-      opacity: 0.94;
-      font-size: 0.96rem;
-    }
+    .header h1 { margin: 0 0 8px; font-size: 1.45rem; }
+    .header p { margin: 0; opacity: 0.94; font-size: 0.96rem; }
 
     .card {
       background: var(--card);
@@ -130,17 +120,9 @@
       border: 1px solid #fecaca;
     }
 
-    .q-text {
-      font-weight: 600;
-      margin-bottom: 10px;
-      font-size: 0.98rem;
-    }
+    .q-text { font-weight: 600; margin-bottom: 10px; font-size: 0.98rem; }
 
-    .opts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .opts { display: flex; flex-wrap: wrap; gap: 10px; }
 
     .opt {
       display: inline-flex;
@@ -154,12 +136,7 @@
       font-size: 0.92rem;
     }
 
-    .btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     button {
       border: none;
@@ -170,20 +147,9 @@
       cursor: pointer;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .btn-reset {
-      background: #e5e7eb;
-      color: var(--text);
-    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-reset { background: #e5e7eb; color: var(--text); }
 
     .toast {
       margin-top: 12px;
@@ -217,9 +183,7 @@
       color: var(--warn);
     }
 
-    .result-box.show {
-      display: block;
-    }
+    .result-box.show { display: block; }
   </style>
 </head>
 <body>
@@ -283,25 +247,37 @@
     const ASSOCIATION_EMAIL = "alscta1@gmail.com";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwt2bURcU4hPKXKLEuKPx2VTyuetXgMNbIv9Wd5Ul6mi95_a2U7-2hD0v8VNDMnQVvqpA/exec";
 
+    const ALERT_GROUPS = {
+      OC: ["Q8_OC_SARF", "Q9_OC_SARF"],
+      ANRF: ["Q4_ANRF"],
+      CNASNU: ["Q6_CNASNU"]
+    };
+
+    const CRIT_CODES = new Set([
+      ...ALERT_GROUPS.OC,
+      ...ALERT_GROUPS.ANRF,
+      ...ALERT_GROUPS.CNASNU
+    ]);
+
     const QUESTIONS = [
-      { code: "Q1_OC", ref: "L'Office des Changes", crit: false, text: "هل تطبق إجراءات التحقق من هوية الزبون (KYC) قبل أي عملية صرف؟" },
-      { code: "Q2_ANRF", ref: "ANRF", crit: false, text: "هل تتحقق من تطابق الوثيقة التعريفية وصلاحيتها وتحديث بيانات الزبون؟" },
-      { code: "Q3_ANRF", ref: "ANRF", crit: false, text: "هل تقيّم مستوى مخاطر الزبون (منخفض / متوسط / مرتفع) بدقة؟" },
-      { code: "Q4_ANRF", ref: "ANRF", crit: false, text: "هل تعرف مؤشرات العمليات المشبوهة ومسار التصريح الداخلي لدى ANRF؟" },
-      { code: "Q5_CNASNU", ref: "CNASNU", crit: false, text: "هل تتحقق من قوائم العقوبات المالية المستهدفة قبل تنفيذ العملية؟" },
-      { code: "Q6_CNASNU", ref: "CNASNU", crit: true, text: "ما مدى جاهزيتك للتعامل الفوري مع تطابق محتمل في قوائم CNASNU؟" },
-      { code: "Q7_OC_ANRF", ref: "L'Office des Changes / ANRF", crit: false, text: "هل توثّق الغرض الاقتصادي للعملية ومصدر الأموال عند الاقتضاء؟" },
-      { code: "Q8_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تتقن إدخال بيانات العمليات بدقة في منظومة SARF؟" },
-      { code: "Q9_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تتحقق من السقوف القانونية المسموحة لكل فئة من الزبناء؟" },
-      { code: "Q10_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تحتفظ بنسخ الإيصالات والمستندات المؤيدة وفق الآجال التنظيمية؟" },
-      { code: "Q11_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تراجع الفروقات أو الأخطاء في SARF وتصححها ضمن الإطار المسموح؟" },
-      { code: "Q12_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تطبق قواعد تسليم العملات الأجنبية للمسافرين والمقيمين؟" },
-      { code: "Q13_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "هل تلتزم بسرية المعطيات المهنية وعدم إفشاء أي إشعار باليقظة؟" },
-      { code: "Q14_ALL", ref: "الكل", crit: false, text: "هل تشارك في دورات التكوين المستمر وتحديثات النصوص التنظيمية؟" },
-      { code: "Q15_ALL", ref: "الكل", crit: false, text: "هل تطبّق ضوابط السلامة الفيزية وتدبير الصندوق عند فتح وإغلاق الشباك؟" },
-      { code: "Q16_ALL", ref: "الكل", crit: false, text: "هل ترفع فوراً أي خلل تقني أو تباين في الرصيد إلى المسؤول المباشر؟" },
-      { code: "C1_OC_ANRF", ref: "L'Office des Changes / ANRF", crit: false, text: "حالة الضبط الذاتي لمحور KYC / AML / CFT في الشباك." },
-      { code: "C2_OC_SARF", ref: "L'Office des Changes (SARF)", crit: false, text: "حالة الضبط الذاتي لمحور SARF والتوثيق المحاسبي." }
+      { code: "Q1_OC", ref: "L'Office des Changes", text: "هل تطبق إجراءات التحقق من هوية الزبون (KYC) قبل أي عملية صرف؟" },
+      { code: "Q2_ANRF", ref: "ANRF", text: "هل تتحقق من تطابق الوثيقة التعريفية وصلاحيتها وتحديث بيانات الزبون؟" },
+      { code: "Q3_ANRF", ref: "ANRF", text: "هل تقيّم مستوى مخاطر الزبون (منخفض / متوسط / مرتفع) بدقة؟" },
+      { code: "Q4_ANRF", ref: "ANRF", text: "هل تعرف مؤشرات العمليات المشبوهة ومسار التصريح الداخلي لدى ANRF؟" },
+      { code: "Q5_CNASNU", ref: "CNASNU", text: "هل تتحقق من قوائم العقوبات المالية المستهدفة قبل تنفيذ العملية؟" },
+      { code: "Q6_CNASNU", ref: "CNASNU", text: "ما مدى جاهزيتك للتعامل الفوري مع تطابق محتمل في قوائم CNASNU؟" },
+      { code: "Q7_OC_ANRF", ref: "L'Office des Changes / ANRF", text: "هل توثّق الغرض الاقتصادي للعملية ومصدر الأموال عند الاقتضاء؟" },
+      { code: "Q8_OC_SARF", ref: "L'Office des Changes (SARF)", text: "هل تتقن إدخال بيانات العمليات بدقة في منظومة SARF؟" },
+      { code: "Q9_OC_SARF", ref: "L'Office des Changes (SARF)", text: "هل تتحقق من السقوف القانونية المسموحة لكل فئة من الزبناء؟" },
+      { code: "Q10_OC_SARF", ref: "L'Office des Changes (SARF)", text: "هل تحتفظ بنسخ الإيصالات والمستندات المؤيدة وفق الآجال التنظيمية؟" },
+      { code: "Q11_OC_SARF", ref: "L'Office des Changes (SARF)", text: "هل تراجع الفروقات أو الأخطاء في SARF وتصححها ضمن الإطار المسموح؟" },
+      { code: "Q12_OC_SARF", ref: "L'Office des Changes (SARF)", text: "هل تطبق قواعد تسليم العملات الأجنبية للمسافرين والمقيمين؟" },
+      { code: "Q13_OC_SARF", ref: "L'Office des Changes (SARF)", text: "هل تلتزم بسرية المعطيات المهنية وعدم إفشاء أي إشعار باليقظة؟" },
+      { code: "Q14_ALL", ref: "الكل", text: "هل تشارك في دورات التكوين المستمر وتحديثات النصوص التنظيمية؟" },
+      { code: "Q15_ALL", ref: "الكل", text: "هل تطبّق ضوابط السلامة الفيزية وتدبير الصندوق عند فتح وإغلاق الشباك؟" },
+      { code: "Q16_ALL", ref: "الكل", text: "هل ترفع فوراً أي خلل تقني أو تباين في الرصيد إلى المسؤول المباشر؟" },
+      { code: "C1_OC_ANRF", ref: "L'Office des Changes / ANRF", text: "حالة الضبط الذاتي لمحور KYC / AML / CFT في الشباك." },
+      { code: "C2_OC_SARF", ref: "L'Office des Changes (SARF)", text: "حالة الضبط الذاتي لمحور SARF والتوثيق المحاسبي." }
     ];
 
     const OPTIONS = [
@@ -325,6 +301,7 @@
     });
 
     QUESTIONS.forEach((q, idx) => {
+      const isCrit = CRIT_CODES.has(q.code);
       const div = document.createElement("div");
       div.className = "q-item";
       const optsHtml = OPTIONS.map((opt) =>
@@ -335,7 +312,7 @@
         <div class="q-meta">
           <span class="badge">${idx + 1} · <span dir="ltr">${q.code}</span></span>
           <span class="badge">${q.ref}</span>
-          ${q.crit ? '<span class="badge badge-crit">تنبيه حرج عند عدم الوضوح</span>' : ""}
+          ${isCrit ? '<span class="badge badge-crit">إنذار مرجعي</span>' : ""}
         </div>
         <div class="q-text">${q.text}</div>
         <div class="opts">${optsHtml}</div>
@@ -363,20 +340,28 @@
 
       const scores = {};
       let total = 0;
-      let nbAlertes = 0;
 
       QUESTIONS.forEach((q) => {
         const checked = form.querySelector(`input[name="${q.code}"]:checked`);
         const val = checked ? Number(checked.value) : 0;
         scores[q.code] = val;
         total += val;
-        if (q.crit && val < 2) nbAlertes += 1;
       });
+
+      const nbAlertesOC = ALERT_GROUPS.OC.filter((c) => scores[c] < 2).length;
+      const nbAlertesANRF = ALERT_GROUPS.ANRF.filter((c) => scores[c] < 2).length;
+      const nbAlertesCNASNU = ALERT_GROUPS.CNASNU.filter((c) => scores[c] < 2).length;
+
+      const alerteOC = nbAlertesOC > 0 ? "نعم" : "لا";
+      const alerteANRF = nbAlertesANRF > 0 ? "نعم" : "لا";
+      const alerteCNASNU = nbAlertesCNASNU > 0 ? "نعم" : "لا";
+
+      const nbAlertes = nbAlertesOC + nbAlertesANRF + nbAlertesCNASNU;
+      const alerteCritique = nbAlertes > 0 ? "نعم" : "لا";
 
       const maxTotal = QUESTIONS.length * 2;
       const pctGlobal = maxTotal > 0 ? total / maxTotal : 0;
       const niveau = getLevel(pctGlobal);
-      const alerteCritique = nbAlertes > 0 ? "نعم" : "لا";
 
       return {
         payload: {
@@ -388,6 +373,12 @@
           Total: total,
           Pct_Global: Number(pctGlobal.toFixed(4)),
           Niveau: niveau,
+          Alerte_OC: alerteOC,
+          Nb_Alertes_OC: nbAlertesOC,
+          Alerte_ANRF: alerteANRF,
+          Nb_Alertes_ANRF: nbAlertesANRF,
+          Alerte_CNASNU: alerteCNASNU,
+          Nb_Alertes_CNASNU: nbAlertesCNASNU,
           Alerte_Critique: alerteCritique,
           Nb_Alertes: nbAlertes,
           Scores_Numeriques: JSON.stringify(scores)
@@ -397,6 +388,12 @@
         maxTotal,
         pctGlobal,
         niveau,
+        alerteOC,
+        nbAlertesOC,
+        alerteANRF,
+        nbAlertesANRF,
+        alerteCNASNU,
+        nbAlertesCNASNU,
         alerteCritique,
         nbAlertes
       };
@@ -406,7 +403,7 @@
       e.preventDefault();
       if (!form.reportValidity()) return;
 
-      const { payload, scores, total, maxTotal, pctGlobal, niveau, alerteCritique, nbAlertes } = collectPayload();
+      const data = collectPayload();
 
       btnSubmit.disabled = true;
       btnSubmit.textContent = "جاري الحساب والإرسال...";
@@ -418,19 +415,23 @@
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            ...payload,
-            Scores_Numeriques: scores
+            ...data.payload,
+            Scores_Numeriques: data.scores
           })
         });
 
-        const pctText = `${Math.round(pctGlobal * 100)}%`;
+        const pctText = `${Math.round(data.pctGlobal * 100)}%`;
         resultBox.className = "result-box show";
         resultBox.innerHTML = `
-          <strong>نتيجة التقييم الذاتي:</strong> ${niveau} (${pctText} — ${total}/${maxTotal})<br />
-          <strong>الإنذار الحرج:</strong> ${alerteCritique} (${nbAlertes})<br />
+          <strong>نتيجة التقييم الذاتي:</strong> ${data.niveau} (${pctText} — ${data.total}/${data.maxTotal})<br />
+          <strong>الإنذارات الثلاثة:</strong>
+          OC: ${data.alerteOC} (${data.nbAlertesOC}) ·
+          ANRF: ${data.alerteANRF} (${data.nbAlertesANRF}) ·
+          CNASNU: ${data.alerteCNASNU} (${data.nbAlertesCNASNU})<br />
+          <strong>الإنذار العام:</strong> ${data.alerteCritique} (${data.nbAlertes})<br />
           <strong>البريد المرسل إليه:</strong> ${ASSOCIATION_EMAIL}
         `;
-        showToast("ok", "تم حساب المؤشر وإرسال الرد تلقائياً إلى سجل Responses والبريد الإلكتروني.");
+        showToast("ok", "تم حساب المؤشر والإنذارات الثلاثة وإرسال الرد تلقائياً.");
       } catch (err) {
         showToast("err", "تعذر الإرسال التلقائي حالياً. يرجى المحاولة مرة أخرى.");
       } finally {
