@@ -184,7 +184,7 @@
         </div>
         <div id="toastMsg" class="toast"></div>
         <div id="resultBox" class="result-box"></div>
-        <p class="note">ملاحظة: لإرسال الردود تلقائياً إلى Google Sheets، ضع رابط Web App الخاص بـ Google Apps Script في المتغير <code>APPS_SCRIPT_URL</code> داخل الكود.</p>
+        <p class="note">ملاحظة: يوجّه زر البريد مباشرة إلى <code>alscta1@gmail.com</code>، وللربط التلقائي بـ Google Sheets يمكن وضع رابط Web App في <code>APPS_SCRIPT_URL</code>.</p>
       </div>
     </form>
   </div>
@@ -192,8 +192,8 @@
   <script>
     // ضع رابط Google Apps Script Web App هنا عند الجاهزية (اتركه فارغاً للاختبار المحلي)
     const APPS_SCRIPT_URL = "";
-    // بريد الاستقبال الافتراضي للجمعية (يمكن تغييره أو تركه فارغاً ليختاره المرسل)
-    const ASSOCIATION_EMAIL = "";
+    // بريد الاستقبال الافتراضي للجمعية
+    const ASSOCIATION_EMAIL = "alscta1@gmail.com";
 
     const QUESTIONS = [
       { code: "Q1_OC", ref: "L'Office des Changes", crit: false, text: "وضوح وثائق التعريف المطلوبة ومعايير التحقق منها في الشباك" },
@@ -356,7 +356,7 @@
       const subject = `استبيان التقييم الذاتي - ${p.Ville} - ${p.Email_Societe || "شركة صرف"}`;
       const mailUrl = `mailto:${encodeURIComponent(ASSOCIATION_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
       window.location.href = mailUrl;
-      showToast("تم فتح تطبيق البريد الإلكتروني مع ملخص الرد.");
+      showToast(`تم فتح تطبيق البريد الإلكتروني موجّهاً إلى ${ASSOCIATION_EMAIL}.`);
     });
 
     document.getElementById("quizForm").addEventListener("submit", async (e) => {
